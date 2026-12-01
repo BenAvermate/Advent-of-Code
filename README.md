@@ -19,7 +19,10 @@ python AoC.py --create --year 2026 --day 1
 ```
 
 Each solution file must define `part1(input_data)` and
-`part2(input_data)`. Both functions return an integer or a string.
+`part2(input_data)`. Each function receives the complete UTF-8 input file as
+a string, including its original line endings and trailing whitespace. Parse it
+however you like (for example, with `input_data.splitlines()`). Both functions
+return an integer or a string.
 
 ## Run a solution examples
 

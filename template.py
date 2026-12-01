@@ -1,4 +1,4 @@
-"""Solution template for one Advent of Code day."""
+"""Solution template; each part receives the complete input as a string."""
 
 from typing import TypeAlias
 

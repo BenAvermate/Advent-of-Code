@@ -126,7 +126,9 @@ def load_solution(solution_path: Path) -> Solution:
 
 
 def read_input(input_path: Path) -> str:
-    return input_path.read_text(encoding="utf-8").replace("\r\n", "\n").rstrip("\n")
+    # Preserve line endings and trailing whitespace for the solution to parse.
+    with input_path.open(encoding="utf-8", newline="") as input_file:
+        return input_file.read()
 
 
 def default_input_path(
@@ -150,22 +152,19 @@ def run_solution(
     had_error = False
     print(f"=== Year {year}, Day {day:02d} ===")
     for provided_path in input_files or [None]:
-        shared_input = None
         if provided_path is not None:
             print(f"--- Input: {provided_path} ---")
-            # Read an explicitly supplied file once and share it between parts.
-            shared_input = read_input(provided_path)
+            input_path = provided_path
+        else:
+            input_path = default_input_path(project_root, year, day, test)
+            if not input_path.is_file():
+                parser.error(
+                    f"Input file not found: {relpath(input_path, project_root)}"
+                )
+        # Both parts receive the same complete, unparsed input.
+        input_data = read_input(input_path)
         for part in parts:
             solve = solution.part1 if part == 1 else solution.part2
-            if shared_input is None:
-                input_path = default_input_path(project_root, year, day, test)
-                if not input_path.is_file():
-                    parser.error(
-                        f"Input file not found: {relpath(input_path, project_root)}"
-                    )
-                input_data = read_input(input_path)
-            else:
-                input_data = shared_input
             started_at = perf_counter()
             try:
                 answer = solve(input_data)
