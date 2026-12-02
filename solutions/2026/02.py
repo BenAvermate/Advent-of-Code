@@ -2,6 +2,7 @@
 
 from typing import TypeAlias
 from util.parser import parse_by_character
+from collections import Counter
 
 
 Answer: TypeAlias = int | str
@@ -42,4 +43,15 @@ def part1(input_data: str) -> Answer:
 ######## Part 2 ########
 ########################
 def part2(input_data: str) -> Answer:
-    raise NotImplementedError
+    instructions = dict(Counter(parse_by_character(input_data)).items())
+    dst =0
+
+    current = "r"
+    dst += 6 * instructions.get(current)
+    for colour in list(rainbow.keys())[:0:-1]:
+        print(colour)
+        if colour in instructions.keys():
+            dst += 6 * instructions.get(colour) - (rainbow[current] - rainbow[colour]) % 6
+            current = colour
+
+    return dst
