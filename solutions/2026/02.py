@@ -17,6 +17,10 @@ rainbow = {
     "v": 6
 }
 
+
+def step_dst(current: int, target: int) -> int:
+    return (target - current) % 6 or 6
+
 ########################
 ######## Part 1 ########
 ########################
@@ -26,16 +30,9 @@ def part1(input_data: str) -> Answer:
 
     current = 1
     for next_step in instructions:
-        step = rainbow[next_step] - current
-
-        if step==0:
-            dst += 6
-        elif step > 0:
-            dst += step
-        else:
-            dst += step + 6
-
-        current = rainbow[next_step]
+        target = rainbow[next_step]
+        dst += step_dst(current, target)
+        current = target
 
     return dst
 
@@ -43,15 +40,14 @@ def part1(input_data: str) -> Answer:
 ######## Part 2 ########
 ########################
 def part2(input_data: str) -> Answer:
-    instructions = dict(Counter(parse_by_character(input_data)).items())
-    dst =0
+    instructions = Counter(parse_by_character(input_data))
+    dst = sum(count * 6 for count in instructions.values())
 
-    current = "r"
-    dst += 6 * instructions.get(current)
-    for colour in list(rainbow.keys())[:0:-1]:
-        print(colour)
-        if colour in instructions.keys():
-            dst += 6 * instructions.get(colour) - (rainbow[current] - rainbow[colour]) % 6
-            current = colour
+    current = rainbow["r"]
+    for colour in list(rainbow)[1::-2]:
+        if instructions[colour]:
+            target = rainbow[colour]
+            dst -= step_dst(target, current)
+            current = target
 
     return dst
