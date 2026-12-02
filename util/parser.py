@@ -1,3 +1,6 @@
+def parse_by_character(input_string):
+    yield from list(input_string.strip())
+
 def parse_by_line(input_string):
     yield from input_string.splitlines()
 
