@@ -19,11 +19,19 @@ def parse_to_grid(input_string, row_delimiter="\n", col_delimiter=""):
             grid.append(list(row))
     return grid
 
-def parse_to_coordinates(input_string, empty_value):
+def parse_to_coordinates(input_string, empty_value, coordinates_only=False) -> set|dict:
     rows = parse_by_line(input_string)
-    coordinates = {}
+
+    if coordinates_only:
+        coordinates = set()
+    else:
+        coordinates = {}
+
     for y, row in enumerate(rows):
         for x, value in enumerate(row):
             if value != empty_value:
-                coordinates[complex(x, y)] = value
+                if coordinates_only:
+                    coordinates.add(complex(x,y))
+                else:
+                    coordinates[complex(x, y)] = value
     return coordinates
