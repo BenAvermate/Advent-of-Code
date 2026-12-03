@@ -16,7 +16,7 @@ def calculate_cross_points(p1:complex, p3:complex):
 def part1(input_data: str) -> Answer:
     forest: set[complex] = parse_to_coordinates(input_data, ".", coordinates_only=True)
 
-    squares = []
+    squares: set[frozenset[complex]] = set()
 
     for p1 in forest:
         for p3 in forest:
@@ -27,7 +27,7 @@ def part1(input_data: str) -> Answer:
                 if p2 in forest and p4 in forest:
                     square = set([p1,p2,p3,p4])
                     if not square in squares:
-                        squares.append(square)
+                        squares.add(frozenset((p1, p2, p3, p4)))
 
     return len(squares)
 
@@ -35,4 +35,21 @@ def part1(input_data: str) -> Answer:
 ######## Part 2 ########
 ########################
 def part2(input_data: str) -> Answer:
-    raise NotImplementedError
+    forest: set[complex] = parse_to_coordinates(input_data, ".", coordinates_only=True)
+
+    squares: set[frozenset[complex]] = set()
+
+    for p1 in forest:
+        for p3 in forest:
+            if p1 != p3:
+                midpoint = (p1 + p3) / 2
+                half_diagonal = (p3 - p1) / 2
+
+                # multiply by complex number to rotate CCW
+                p2 = midpoint + half_diagonal * 1j
+                p4 = midpoint - half_diagonal * 1j
+
+                if p2 in forest and p4 in forest:
+                    squares.add(frozenset((p1, p2, p3, p4)))
+
+    return len(squares)
