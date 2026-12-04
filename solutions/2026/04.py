@@ -6,15 +6,6 @@ from util.parser import parse_by_line
 
 Answer: TypeAlias = int | str
 
-colors : set[str] = {
-    "r",
-    "o",
-    "y",
-    "g",
-    "b",
-    "v",
-}
-
 def barcode_shortest_instruction(barcode: str) -> int:
     for period in range(1, len(barcode) + 1):
         repeats = True
@@ -51,4 +42,6 @@ def part1(input_data: str) -> Answer:
 ######## Part 2 ########
 ########################
 def part2(input_data: str) -> Answer:
-    raise NotImplementedError
+    barcode = "".join(parse_by_line(input_data))
+
+    return barcode_shortest_instruction(barcode)
