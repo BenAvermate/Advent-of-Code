@@ -4,6 +4,7 @@ from typing import TypeAlias
 from util.parser import parse_split
 import re
 from tqdm import tqdm
+from collections import deque
 
 
 Answer: TypeAlias = int | str
@@ -35,10 +36,14 @@ class Micowave:
 
 
     def __append(self, nr : int):
-        self.screen = self.screen * 10 + nr
+        next = self.screen * 10 + nr
+        if next <= 9999:
+            self.screen = next
 
     def __multiply(self, nr: int):
-        self.screen *= nr
+        next = self.screen * nr
+        if next <= 9999:
+            self.screen = next
 
     def __divide(self, nr: int):
         self.screen //= nr
@@ -49,14 +54,20 @@ class Micowave:
         self.screen = int(str_screen)
 
     def __octal(self):
-        self.screen = int(oct(self.screen)[2:])
+        next = int(oct(self.screen)[2:])
+        if next <= 9999:
+            self.screen = next
 
     def __backspace(self):
         str_screen = str(self.screen)
         str_screen = str_screen[:-1]
         self.screen = int(str_screen) if str_screen else 0
 
-
+def next_screen(screen: int, button: str) -> int:
+    microwave = Micowave()
+    microwave.screen = screen
+    microwave.press(button)
+    return microwave.print()
 
 ########################
 ######## Part 1 ########
@@ -82,4 +93,20 @@ def part1(input_data: str) -> Answer:
 ######## Part 2 ########
 ########################
 def part2(input_data: str) -> Answer:
-    raise NotImplementedError
+    buttons = list(parse_split(input_data, " "))
+
+    seen = {0}
+    queue = deque([0])
+
+    while queue:
+        current_screen = queue.popleft()
+
+        for button in buttons:
+            result_screen = next_screen(current_screen, button)
+
+            if result_screen not in seen:
+                seen.add(result_screen)
+                # print(f"New: {current_screen} {button} -> {result_screen}")
+                queue.append(result_screen)
+
+    return sum(seen)
