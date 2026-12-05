@@ -35,3 +35,7 @@ def parse_to_coordinates(input_string, empty_value, coordinates_only=False) -> s
                 else:
                     coordinates[complex(x, y)] = value
     return coordinates
+
+def parse_split(input_string, delimiter):
+    for part in input_string.split(delimiter):
+        yield part.strip()
