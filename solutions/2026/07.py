@@ -10,7 +10,9 @@ from fractions import Fraction
 
 Answer: TypeAlias = int | str
 
+# Add one location equation to the solved system.
 def add_equation(pivots, matrix, x, y):
+    # Drop zero terms.
     matrix = {
         index: Fraction(coefficient)
         for index, coefficient in matrix.items()
@@ -22,34 +24,41 @@ def add_equation(pivots, matrix, x, y):
         matrix, Fraction(x), Fraction(y)
     )
 
+    # No variables left means either a duplicate or a contradiction.
     if not matrix:
         if x or y:
             raise ValueError("Equation error")
         return
 
+    # Make the first remaining variable the next pivot.
     pivot = next(iter(matrix))
     factor = matrix[pivot]
 
+    # Scale the equation so its pivot coefficient is one.
     matrix = {
         index: coefficient/factor
         for index, coefficient in matrix.items()
     }
 
+    # Store the reduced equation for later substitutions.
     pivots[pivot] = (matrix, x / factor, y / factor)
 
 def reduce_equation(pivots, matrix, x, y):
+    # Substitute every pivot that appears in this equation.
     for pivot, (other, dx, dy) in pivots.items():
         if pivot not in matrix:
             continue
 
         factor = matrix[pivot]
 
+        # Subtract the pivot equation, removing its variable from the matrix.
         for index, coefficient in other.items():
             matrix[index] = matrix.get(index, 0) - factor * coefficient
 
             if matrix[index] == 0:
                 del matrix[index]
 
+        # Apply the same substitution to both coordinate constants.
         x -= factor * dx
         y -= factor * dy
 
@@ -91,6 +100,7 @@ def parse_location(location_instructions: list[tuple[str, str]], location: str) 
         {location: Fraction(1)}, Fraction(0), Fraction(0)
     )
 
+    # A remaining variable means the requested location uniquely determined.
     if remainder:
         raise ValueError(f"For {location} the system is undetermined")
 
