@@ -49,4 +49,4 @@ htmlcov/
 *.pyo
 
 # Advent of Code specific files
-test/
+tests/
