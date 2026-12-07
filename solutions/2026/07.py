@@ -5,9 +5,99 @@ from util.parser import parse_by_line
 
 import re
 from re import Match
+from fractions import Fraction
 
 
 Answer: TypeAlias = int | str
+
+def add_equation(pivots, matrix, x, y):
+    matrix = {
+        index: Fraction(coefficient)
+        for index, coefficient in matrix.items()
+        if coefficient
+    }
+
+    matrix, x, y = reduce_equation(
+        pivots,
+        matrix, Fraction(x), Fraction(y)
+    )
+
+    if not matrix:
+        if x or y:
+            raise ValueError("Equation error")
+        return
+
+    pivot = next(iter(matrix))
+    factor = matrix[pivot]
+
+    matrix = {
+        index: coefficient/factor
+        for index, coefficient in matrix.items()
+    }
+
+    pivots[pivot] = (matrix, x / factor, y / factor)
+
+def reduce_equation(pivots, matrix, x, y):
+    for pivot, (other, dx, dy) in pivots.items():
+        if pivot not in matrix:
+            continue
+
+        factor = matrix[pivot]
+
+        for index, coefficient in other.items():
+            matrix[index] = matrix.get(index, 0) - factor * coefficient
+
+            if matrix[index] == 0:
+                del matrix[index]
+
+        x -= factor * dx
+        y -= factor * dy
+
+    return matrix, x, y
+
+def parse_location2(location_instructions: list[tuple[str, str]], location: str) -> None:
+    # time for linear algebra
+    pivots = {}
+
+    for loc, instruction in location_instructions:
+        # LOC is at X,Y
+        instruction_match = re.fullmatch(r"at (\d+),(\d+)", instruction)
+        if instruction_match:
+            instruction_match: Match[str]
+            x, y = instruction_match.groups()
+            add_equation(pivots, {loc: 1}, x, y)
+
+        # LOC is +/-X,+/-Y from LOC
+        instruction_match = re.fullmatch(r"([\+-]\d+),([\+-]\d+) from ([A-Z]+)", instruction)
+        if instruction_match:
+            instruction_match: Match[str]
+            dx, dy, rel_loc = instruction_match.groups()
+            matrix = {loc: 1}
+            matrix[rel_loc] = matrix.get(rel_loc, 0) - 1
+            add_equation(pivots, matrix, dx, dy)
+
+        # LOC is between LOC and LOC
+        instruction_match = re.fullmatch(r"between ([A-Z]+) and ([A-Z]+)", instruction)
+        if instruction_match:
+            instruction_match: Match[str]
+            loc_a, loc_b = instruction_match.groups()
+            matrix = {loc: 2}
+            matrix[loc_a] = matrix.get(loc_a, 0) - 1
+            matrix[loc_b] = matrix.get(loc_b, 0) - 1
+            add_equation(pivots, matrix, 0, 0)
+
+    remainder, x, y = reduce_equation(
+        pivots,
+        {location: Fraction(1)}, Fraction(0), Fraction(0)
+    )
+
+    if remainder:
+        raise ValueError(f"For {location} the system is undetermined")
+
+    return (int(-x), int(-y))
+
+
+
 
 def parse_location(location_instructions: dict[str,tuple[int,int]], location: str = "SHOVEL") -> None:
     # print(f"Getting {location} coordinates")
@@ -57,4 +147,11 @@ def part1(input_data: str) -> Answer:
 ######## Part 2 ########
 ########################
 def part2(input_data: str) -> Answer:
-    raise NotImplementedError
+    locations_instructions = parse_by_line(input_data)
+    locations_instructions = [
+        (loc, instruction)
+        for loc_instruction in locations_instructions
+        for loc, _, instruction in [loc_instruction.split(" ", 2)]
+    ]
+
+    return parse_location2(locations_instructions, "X")
