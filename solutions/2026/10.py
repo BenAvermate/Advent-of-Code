@@ -45,16 +45,21 @@ def find_shelter_broadcast(grid: dict[complex,str], starts: frozenset[complex]) 
         for x in range(max_x + 1)
         if grid.get(complex(x, y)) != "#"
     }
-
-    shelter_distances = {
-        coord: 0 for coord in walkable if grid.get(coord) == "S"
+    moves = {
+        coord: tuple(
+            neighbour if neighbour in walkable else coord
+            for neighbour in (coord + d for d in DIR.values())
+        )
+        for coord in walkable
     }
+
+    shelters = {coord for coord in walkable if grid.get(coord) == "S"}
+    shelter_distances = {coord: 0 for coord in shelters}
     queue = deque(shelter_distances)
     while queue:
         coord = queue.popleft()
-        for d in DIR.values():
-            neighbour = coord + d
-            if neighbour in walkable and neighbour not in shelter_distances:
+        for neighbour in moves[coord]:
+            if neighbour not in shelter_distances:
                 shelter_distances[neighbour] = shelter_distances[coord] + 1
                 queue.append(neighbour)
 
@@ -71,14 +76,11 @@ def find_shelter_broadcast(grid: dict[complex,str], starts: frozenset[complex]) 
         if instructions != best_instructions[coords]:
             continue
 
-        if all(grid.get(coord) == "S" for coord in coords):
+        if coords == shelters:
             return instructions
 
-        for d in DIR.values():
-            new_coords = frozenset(
-                coord if grid.get(coord + d) == "#" else coord + d
-                for coord in coords
-            )
+        for direction in range(len(DIR)):
+            new_coords = frozenset(moves[coord][direction] for coord in coords)
             new_instructions = instructions + 1
             if new_instructions >= best_instructions.get(new_coords, float("inf")):
                 continue
