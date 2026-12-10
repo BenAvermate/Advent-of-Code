@@ -18,29 +18,21 @@ DIR = {
 
 
 def find_shelter(grid: dict[complex,str], start: complex) -> int:
-    tiebreaker = 0
-    queue = [(0, tiebreaker, start)]
-    heapify(queue)
-    visited = set()
+    queue = deque([(start, 0)])
+    visited = {start}
 
-    while len(queue):
-        dist, _, coord = heappop(queue)
-
-        visited.add(coord)
-
+    while queue:
+        coord, dist = queue.popleft()
         for d in DIR.values():
             neighbour = coord + d
-            if neighbour in grid.keys():
-                if grid[neighbour] == "S":
-                    return dist + 1
-                if grid[neighbour] == "#":
-                    continue
-                if grid[neighbour] == "@":
-                    continue
-                
+            cell = grid.get(neighbour)
+            if cell in {"#", "@"}:
+                continue
+            if cell == "S":
+                return dist + 1
             if neighbour not in visited:
-                tiebreaker += 1
-                heappush(queue, (dist + 1, tiebreaker, coord + d))
+                visited.add(neighbour)
+                queue.append((neighbour, dist + 1))
 
     raise LookupError("No path found!")
 
